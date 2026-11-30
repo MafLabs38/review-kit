@@ -46,7 +46,7 @@ Read `docs/review-decisions/` before you report (`Grep` on the file or the compo
 
 ## Output
 
-Write the report to `review.md`:
+Your report is your final message (in CI you write no file), in this shape:
 
 | # | Level (blocking / to fix / nit) | File:line | Finding (for blocking: the scenario and what breaks) | Fix |
 |---|---|---|---|---|

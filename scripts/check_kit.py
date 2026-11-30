@@ -22,10 +22,10 @@ if listed != agents:
 for template in ("templates/ai-review.yml", "templates/review-decisions.yml"):
     if "{{REVIEW_KIT_SHA}}" not in (root / template).read_text():
         problems.append(f"{template}: the pin is a placeholder that the scaffolding fills")
-ran = set(re.findall(r"agent: ([a-z-]+-reviewer)", (root / "templates/ai-review.yml").read_text()))
+ran = set(re.findall(r'"agent":"([a-z-]+-reviewer)"', (root / "templates/ai-review.yml").read_text()))
 if ran != agents:
     problems.append(f"templates/ai-review.yml runs {sorted(ran)}, the personas are {sorted(agents)}")
-for required in ("rules/review-rules.md", "decisions/check.py", "decisions/action.yml", "skills/review-triage/SKILL.md", "templates/THREAT-MODEL.md"):
+for required in ("rules/review-rules.md", "decisions/check.py", "decisions/action.yml", "publish/action.yml", "skills/review-triage/SKILL.md", "templates/THREAT-MODEL.md"):
     if not (root / required).is_file():
         problems.append(f"{required} is missing")
 print("\n".join(problems) or "the kit is consistent")
