@@ -12,10 +12,6 @@ inputs:
   github_token:
     description: The job's GITHUB_TOKEN (pull-requests write)
     required: true
-  claude_code_oauth_token:
-    description: The Claude token, only to check that the report does not carry it
-    required: false
-    default: ""
 
 runs:
   using: composite
@@ -30,7 +26,6 @@ runs:
       working-directory: ${{ runner.temp }}
       env:
         GH_TOKEN: ${{ inputs.github_token }}
-        CLAUDE_TOKEN: ${{ inputs.claude_code_oauth_token }}
         PR: ${{ github.event.pull_request.number }}
         HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         AGENT: ${{ inputs.agent }}
@@ -43,10 +38,9 @@ runs:
         since=$(tr -dc '0-9a-f' < "$DIR/since.txt" 2>/dev/null | head -c 40 || true)
         kit=$(tr -dc '0-9a-zA-Z._-' < "$DIR/kit.txt" 2>/dev/null | head -c 40 || true)
         # The model read untrusted text: a report that carries something that looks like a secret is never posted (a defence in depth,
-        # not a guarantee: an encoded token would pass)
+        # not a guarantee: an encoded token would pass). The model's own token was checked in the review job, which holds it: this job never does
         withheld=false
         if grep -Eq 'sk-ant-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{15,}\.eyJ' "$report" \
-           || { [ -n "$CLAUDE_TOKEN" ] && grep -qF -- "$CLAUDE_TOKEN" "$report"; } \
            || grep -qF -- "$GH_TOKEN" "$report"; then
           withheld=true
           echo "_The report was withheld: it contained something that looks like a secret. See the workflow logs._" > "$report"
