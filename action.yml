@@ -100,6 +100,7 @@ runs:
         OUT: ${{ runner.temp }}/review-kit-report
         SINCE: ${{ steps.prepare.outputs.since }}
         KIT_REF: ${{ github.action_ref }}
+        CLAUDE_TOKEN: ${{ inputs.claude_code_oauth_token }}
       run: |
         rm -rf "$OUT" && mkdir -p "$OUT"
         echo "${SINCE}" > "$OUT/since.txt"
@@ -120,6 +121,11 @@ runs:
         if not text:
             print("::warning title=No report::The model ended without a final message.")
             raise SystemExit(0)
+        # The token of the model is checked here, in the job that already holds it, so that the job that publishes never needs it
+        token = os.environ.get("CLAUDE_TOKEN", "")
+        if token and token in text:
+            print("::error title=Review withheld::The report carried the model's token and was not kept.")
+            text = "_The report was withheld: it contained something that looks like a secret. See the workflow logs._"
         open(out, "w", encoding="utf-8").write(text + "\n")
         PY
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
