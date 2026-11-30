@@ -1,0 +1,29 @@
+# Checks the register of the answers to the review agents' findings (docs/review-decisions/): a blocking finding that is not fixed must
+# cite the maintainer's comment on the pull request. The checker is MafLabs38/review-kit's, at the commit pinned below. No model, no
+# secret, read-only. Once the maintainer has commented, re-run the job (it does not run on a comment).
+name: Review decisions
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: review-decisions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review-decisions:
+    name: review-decisions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: MafLabs38/review-kit/decisions@{{REVIEW_KIT_SHA}} # {{REVIEW_KIT_VERSION}}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
