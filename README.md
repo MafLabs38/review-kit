@@ -24,7 +24,8 @@ when it is perfect) and what teams that run review agents learned (precision ove
 |---|---|
 | `rules/review-rules.md` | The rules: levels, proof, size, rounds, register, output |
 | `agents/*.md` | The five personas: what each looks at |
-| `action.yml` | The action that runs one agent on a pull request: it prepares the diff with no model, gives the model read-only tools and no shell, and keeps the agent's comment up to date |
+| `action.yml` | The action that runs one agent on a pull request, in a job with no write permission: it prepares the diff with no model, refuses a link that leaves the checkout, gives the model read-only tools on the repository and no shell, and keeps its final message as the report |
+| `publish/` | The action that publishes a report, in a job with no model: it refuses a report that looks like it carries a secret, and only edits the Actions bot's own comment |
 | `decisions/` | The action and the checker of the register: a blocking finding that is not fixed must cite the maintainer's comment |
 | `skills/` | `review-triage` (the author's side: two rounds, only an unfixed blocking finding reaches the maintainer) and `review-change` (a local review) |
 | `templates/` | What a project holds: the two workflows that call the kit, its threat model, the README of its register |

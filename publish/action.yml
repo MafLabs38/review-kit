@@ -1,0 +1,73 @@
+name: review-kit publish
+description: Publishes the report of one review agent of review-kit as one comment on the pull request, kept up to date. No model; it refuses to post a report that looks like it carries a secret, and only ever edits a comment of the Actions bot.
+author: MafLabs38
+
+inputs:
+  agent:
+    description: The agent whose report is published
+    required: true
+  model:
+    description: The model of the agent (shown in the comment)
+    required: true
+  github_token:
+    description: The job's GITHUB_TOKEN (pull-requests write)
+    required: true
+  claude_code_oauth_token:
+    description: The Claude token, only to check that the report does not carry it
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      continue-on-error: true
+      with:
+        name: review-kit-${{ inputs.agent }}
+        path: ${{ runner.temp }}/review-kit-report
+    - name: Publish the report
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        GH_TOKEN: ${{ inputs.github_token }}
+        CLAUDE_TOKEN: ${{ inputs.claude_code_oauth_token }}
+        PR: ${{ github.event.pull_request.number }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        AGENT: ${{ inputs.agent }}
+        MODEL: ${{ inputs.model }}
+        MARKER: "<!-- ai-review:${{ inputs.agent }} -->"
+        DIR: ${{ runner.temp }}/review-kit-report
+      run: |
+        report="$DIR/review.md"
+        [ -s "$report" ] || { mkdir -p "$DIR"; echo "_The review did not produce a report; see the workflow logs._" > "$report"; }
+        since=$(tr -dc '0-9a-f' < "$DIR/since.txt" 2>/dev/null | head -c 40 || true)
+        kit=$(tr -dc '0-9a-zA-Z._-' < "$DIR/kit.txt" 2>/dev/null | head -c 40 || true)
+        # The model read untrusted text: a report that carries something that looks like a secret is never posted (a defence in depth,
+        # not a guarantee: an encoded token would pass)
+        withheld=false
+        if grep -Eq 'sk-ant-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{15,}\.eyJ' "$report" \
+           || { [ -n "$CLAUDE_TOKEN" ] && grep -qF -- "$CLAUDE_TOKEN" "$report"; } \
+           || grep -qF -- "$GH_TOKEN" "$report"; then
+          withheld=true
+          echo "_The report was withheld: it contained something that looks like a secret. See the workflow logs._" > "$report"
+        fi
+        {
+          echo "$MARKER"
+          echo "<!-- reviewed:$HEAD_SHA -->"
+          echo "### 🤖 $AGENT ($MODEL, review-kit ${kit:0:7}, advisory)"
+          echo "_Commit ${HEAD_SHA::7}${since:+, changes since ${since::7}}. Add the \`ai-review\` label to review again._"
+          echo
+          cat "$report"
+        } > body.md
+        # Only a comment written by the Actions bot is ever adopted and edited: anyone can write the marker
+        id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+          --jq "map(select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\")))) | .[0].id // empty")
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@body.md > /dev/null
+        else
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file body.md
+        fi
+        if [ "$withheld" = true ]; then
+          echo "::error title=Review withheld::The $AGENT report contained something that looks like a secret and was not published. Treat the pull request content as hostile and check the job logs."
+          exit 1
+        fi
