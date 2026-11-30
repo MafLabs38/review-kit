@@ -1,0 +1,28 @@
+name: review-kit decisions
+description: Checks the register of the answers to the review agents' findings - a blocking finding that is not fixed must cite the maintainer's comment on the pull request. No model, no secret; it parses text and asks GitHub who wrote one comment.
+author: MafLabs38
+
+inputs:
+  github_token:
+    description: The job's GITHUB_TOKEN (read the comments of the pull request)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Check the decisions
+      shell: bash
+      env:
+        CHECKER: ${{ github.action_path }}/check.py
+        BASE: ${{ github.base_ref }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+      run: |
+        # The list of approvers is read from the base branch: a pull request cannot approve itself by editing it. The checker is the kit's,
+        # at the commit that the base branch's workflow pins (changing the pin is a change of the workflow, which the maintainer merges).
+        if ! git cat-file -e "origin/$BASE:.github/review-approvers" 2>/dev/null; then
+          echo "::notice::The base branch has no list of approvers yet: this pull request introduces the review decisions, and the maintainer merges it."
+          exit 0
+        fi
+        git show "origin/$BASE:.github/review-approvers" > .github/review-approvers
+        python3 -I "$CHECKER"
