@@ -1,6 +1,6 @@
 # review-kit
 
-The review agents of the MafLabs projects: **five agents** (tests, quality, security, architecture, spec) that review a pull request and
+The review agents of the MafLabs projects: **six agents** (tests, quality, security, architecture, spec, simplicity) that review a pull request and
 each keep one advisory comment on it, **one set of rules** that binds them, and **the register** in which the author answers their
 findings. One place, versioned: a project pins a commit of the kit, Dependabot proposes the next version, and every report says which
 version of the kit wrote it, so that the quality of the reviews can be followed from one version to the next.
@@ -23,7 +23,7 @@ when it is perfect) and what teams that run review agents learned (precision ove
 | Path | What |
 |---|---|
 | `rules/review-rules.md` | The rules: levels, proof, size, rounds, register, output |
-| `agents/*.md` | The five personas: what each looks at |
+| `agents/*.md` | The six personas: what each looks at |
 | `action.yml` | The action that runs one agent on a pull request, in a job with no write permission: it prepares the diff with no model, refuses a link that leaves the checkout, gives the model read-only tools on the repository and no shell, and keeps its final message as the report |
 | `publish/` | The action that publishes a report, in a job with no model: it refuses a report that looks like it carries a secret, and only edits the Actions bot's own comment |
 | `decisions/` | The action and the checker of the register: a blocking finding that is not fixed must cite the maintainer's comment |

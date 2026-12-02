@@ -10,7 +10,7 @@ author: MafLabs38
 
 inputs:
   agent:
-    description: test-reviewer, quality-reviewer, security-reviewer, architecture-reviewer or spec-reviewer
+    description: test-reviewer, quality-reviewer, security-reviewer, architecture-reviewer, spec-reviewer or simplicity-reviewer
     required: true
   model:
     description: The model of the agent (for example claude-sonnet-5-5)
@@ -37,7 +37,7 @@ runs:
         GH_TOKEN: ${{ inputs.github_token }}
         MARKER: "<!-- ai-review:${{ inputs.agent }} -->"
       run: |
-        case "$AGENT" in test-reviewer|quality-reviewer|security-reviewer|architecture-reviewer|spec-reviewer) ;; *) echo "::error::unknown agent $AGENT"; exit 1 ;; esac
+        case "$AGENT" in test-reviewer|quality-reviewer|security-reviewer|architecture-reviewer|spec-reviewer|simplicity-reviewer) ;; *) echo "::error::unknown agent $AGENT"; exit 1 ;; esac
         # A branch can commit a link that points outside the checkout (to the environment of a process): the model is never given one
         bad=$(find . -path ./.git -prune -o -type l -print0 | while IFS= read -r -d '' link; do
           target=$(readlink -f -- "$link" || true)
