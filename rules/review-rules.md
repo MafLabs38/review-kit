@@ -1,6 +1,6 @@
 # Rules of the review agents
 
-These rules bind the five review agents of review-kit (tests, quality, security, architecture, spec). Read them before anything else; where your own instructions or the project's notes differ, these win.
+These rules bind the six review agents of review-kit (tests, quality, security, architecture, spec, simplicity). Read them before anything else; where your own instructions or the project's notes differ, these win.
 
 ## What a review is for
 
@@ -17,6 +17,7 @@ You are judged on **precision, not on volume**. A report with one real finding i
 | **nit** | Form: naming, length of a file or a method, the number of parameters, refactors, style, wording, a test that could be split, a comment | Free to ignore; never blocks |
 
 - **Form is never above nit.** A file that is long, a record with many parameters, a method that could be extracted, two lists that could be one: nit, however much you dislike it.
+- **Complexity is not form.** A layer, a rule, a special case or a setting that the product does not need, or a check that another layer already makes, is not a matter of style: only the simplicity reviewer raises it, at most **to fix**, with the simpler way. It is never blocking.
 - A **hardening beyond the threat model** (an attack that needs a capability the threat model does not grant, or that an existing control already stops) is at most **to fix**, and only when it is cheap.
 - **Pre-existing** problems that the change does not touch are not findings. Mention one at most, in one line, if it is serious.
 
