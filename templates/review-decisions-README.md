@@ -29,7 +29,7 @@ The registers written before 2026-11-30 use the older scales (blocker, critical,
 - **Approved**: https://github.com/<owner>/<repo>/pull/44#issuecomment-123456789
 ```
 
-The heading is `R-<pr>-<n> | <agent> | <level> | <decision>`: the source is `test`, `quality`, `security`, `architecture`, `spec`, `codeql` or `sonar`, the level `blocking` or `to-fix` (the older blocker, critical, high, major, medium, minor, low are still read), the decision `fixed`, `declined` or `deferred`. `Approved` is required, and only then, for a serious finding that is not fixed.
+The heading is `R-<pr>-<n> | <agent> | <level> | <decision>`: the source is `test`, `quality`, `security`, `architecture`, `spec`, `simplicity`, `codeql` or `sonar`, the level `blocking` or `to-fix` (the older blocker, critical, high, major, medium, minor, low are still read), the decision `fixed`, `declined` or `deferred`. `Approved` is required, and only then, for a serious finding that is not fixed.
 
 ## What enforces it
 
