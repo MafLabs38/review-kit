@@ -71,6 +71,8 @@ class CheckEntry(unittest.TestCase):
         self.assertEqual(len(found), 1)
         _, found = check.parse("## R-7-1 | codeql | high | fixed\n")
         self.assertEqual(found, [])
+        _, found = check.parse("## R-7-1 | simplicity | to-fix | fixed\n")
+        self.assertEqual(found, [], "the sixth agent of the kit is a source")
 
     def test_an_unreadable_answer_is_a_clean_problem(self):
         self.assertTrue(problems(entry("high", Approved=URL), author=None))

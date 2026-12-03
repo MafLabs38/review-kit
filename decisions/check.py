@@ -19,7 +19,7 @@ GRAVE = {"blocking", "blocker", "critical", "high", "major"}
 LEVELS = GRAVE | {"to-fix", "nit", "medium", "minor", "low"}
 DECISIONS = {"fixed", "declined", "deferred"}
 # The ids are written the same way by the author and by the maintainer: no leading zero, so that R-36-1 and R-36-01 are never two entries
-HEADING = re.compile(r"^## (R-[1-9]\d*-[1-9]\d*) \| (test|quality|security|architecture|spec|codeql|sonar) \| ([a-z-]+) \| ([a-z]+)\s*$")
+HEADING = re.compile(r"^## (R-[1-9]\d*-[1-9]\d*) \| (test|quality|security|architecture|spec|simplicity|codeql|sonar) \| ([a-z-]+) \| ([a-z]+)\s*$")
 FIELD = re.compile(r"^- \*\*(Finding|Where|Reason|Approved)\*\*: (.*)$")
 COMMENT_URL = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/(?:pull|issues)/\d+#issuecomment-(\d+)$")
 
