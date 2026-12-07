@@ -65,7 +65,7 @@ runs:
         exit 0
     - name: Review
       id: review
-      uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
+      uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
       env:
         # The action isolates the environment of the subprocesses the model starts only when told to
         CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
